@@ -4,6 +4,7 @@ import MetricsPanel from './insights/MetricsPanel';
 import SimulationTimeline from './insights/SimulationTimeline';
 import AIAssistantPanel from './insights/AIAssistantPanel';
 import AIInsights from './insights/AIInsights';
+import BPMNFlow from './insights/BPMNFlow';
 import AIRecommendations from './insights/AIRecommendations';
 
 // ── Event message formatter (all original logic preserved) ───────────────────
@@ -72,6 +73,8 @@ function LiveInsights({ showToast }) {
   const [loading,  setLoading]  = useState(true);
   const [wsStatus, setWsStatus] = useState('connecting'); // connecting | live | polling
   const [eventCount, setEventCount] = useState(0);
+  const [activeView, setActiveView] = useState('timeline');
+  const [rawEvents, setRawEvents] = useState([]);
   const wsRef = useRef(null);
   const timelineRef = useRef(null);
 
@@ -108,6 +111,7 @@ function LiveInsights({ showToast }) {
               setSummary(prev => ({ ...prev, ...message.data.operational }));
             }
           } else if (message.type === 'event') {
+            const raw = message.data;
             const formatted = {
               timestamp:  new Date(message.data.timestamp).toLocaleTimeString(),
               message:    formatEventMessage(message.data),
@@ -116,6 +120,7 @@ function LiveInsights({ showToast }) {
               id:         Date.now() + Math.random(),
             };
             setEvents(prev => [formatted, ...prev].slice(0, 50));
+            setRawEvents(prev => [raw, ...prev].slice(0, 50)); 
             setEventCount(c => c + 1);
           }
         } catch { /* ignore parse errors */ }
@@ -148,6 +153,7 @@ function LiveInsights({ showToast }) {
       const res  = await fetch('http://localhost:3000/events/recent?limit=50');
       const data = await res.json();
       if (data.events?.length) {
+        setRawEvents(data.events);
         setEvents(data.events.map(ev => ({
           timestamp:  new Date(ev.timestamp).toLocaleTimeString(),
           message:    formatEventMessage(ev),
@@ -228,16 +234,44 @@ function LiveInsights({ showToast }) {
       {/* ── Metrics ── */}
       <MetricsPanel summary={summary} />
 
+      {/* Tabs with click handlers */}
+      <div className="li-tabs-container">
+        <div className="li-tabs">
+          <button 
+            className={`li-tab ${activeView === 'timeline' ? 'li-tab-active' : ''}`}
+            onClick={() => setActiveView('timeline')}
+          >
+            <span className="li-tab-icon">📊</span>
+            <span>Timeline</span>
+          </button>
+          <button 
+            className={`li-tab ${activeView === 'bpmn' ? 'li-tab-active' : ''}`}
+            onClick={() => setActiveView('bpmn')}
+          >
+            <span className="li-tab-icon">🔄</span>
+            <span>BPMN Flow</span>
+          </button>
+        </div>
+      </div>
+
+
       {/* ── Main layout ── */}
       <div className="li-layout">
         <div className="li-main">
-          <SimulationTimeline events={events} getEventClass={getEventClass} timelineRef={timelineRef} />
+          {/* ✅ CONDITIONAL RENDERING */}
+          {activeView === 'timeline' ? (
+            <SimulationTimeline events={events} />
+          ) : (
+            <BPMNFlow events={rawEvents} merchantId={null} />
+          )}
+          
           <AIInsights insights={insights} />
         </div>
         <div className="li-sidebar">
           <AIAssistantPanel insights={insights} summary={summary} />
         </div>
       </div>
+
     </div>
   );
 }

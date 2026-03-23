@@ -1,0 +1,369 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   BPMNFlow.css - Process Flow Visualization with Width Constraints
+   Theme: Signal Room (dark with green accents)
+═══════════════════════════════════════════════════════════════════════════ */
+
+@keyframes bpmn-fade-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes bpmn-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+/* Container - Constrained width, no overflow */
+.bpmn-container {
+  background: #0e1619;
+  border: 1px solid #1a2d25;
+  border-radius: 18px;
+  padding: 1.5rem;
+  min-height: 600px;
+  max-height: calc(100vh - 200px);
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bpmn-container::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(0,166,81,0.025) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.bpmn-container:hover {
+  border-color: #1e3d2e;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.3);
+}
+
+/* Fixed/Sticky Header - Always visible */
+.bpmn-header-fixed {
+  position: sticky;
+  top: 0;
+  flex-shrink: 0;
+  padding: 1.5rem 1.5rem 0;
+  background: #0e1619;
+  z-index: 100;
+  border-bottom: 1px solid transparent;
+}
+
+/* Add subtle border when scrolled */
+.bpmn-header-fixed::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 1.5rem;
+  right: 1.5rem;
+  height: 1px;
+  background: #1a2d25;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.bpmn-container.scrolled .bpmn-header-fixed::after {
+  opacity: 1;
+}
+
+/* Header */
+.bpmn-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1.5rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #1a2d25;
+  flex-wrap: wrap;
+  gap: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bpmn-header h3 {
+  color: #e2f0e8;
+  font-size: 1.1rem;
+  font-weight: 700;
+  font-family: 'Nunito', sans-serif;
+  margin: 0;
+  letter-spacing: -0.02em;
+}
+
+/* Controls Container */
+.bpmn-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* View Toggle Group */
+.bpmn-view-toggle {
+  display: flex;
+  gap: 0;
+  background: #111a1e;
+  border: 1px solid #1a2d25;
+  border-radius: 10px;
+  padding: 0.25rem;
+  overflow: hidden;
+}
+
+/* View Toggle Buttons */
+.bpmn-view-btn {
+  background: transparent;
+  border: none;
+  padding: 0.6rem 1.2rem;
+  border-radius: 7px;
+  color: #6b8c78;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  white-space: nowrap;
+}
+
+.bpmn-view-btn span:first-child {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.bpmn-view-btn:hover {
+  color: #4ade80;
+  background: rgba(0,166,81,0.08);
+  transform: translateY(-1px);
+}
+
+.bpmn-view-btn.active {
+  background: rgba(0,166,81,0.15);
+  color: #4ade80;
+  box-shadow: 0 0 12px rgba(0,166,81,0.3);
+}
+
+/* Merchant Selector */
+.bpmn-merchant-select {
+  background: rgba(0,166,81,0.12);
+  border: 1px solid rgba(0,166,81,0.25);
+  padding: 0.6rem 1.2rem;
+  border-radius: 8px;
+  color: #4ade80;
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.25s;
+  outline: none;
+  min-width: 200px;
+}
+
+.bpmn-merchant-select:hover {
+  background: rgba(0,166,81,0.18);
+  border-color: rgba(0,166,81,0.4);
+  transform: translateY(-1px);
+}
+
+.bpmn-merchant-select:focus {
+  box-shadow: 0 0 0 3px rgba(0,166,81,0.2);
+}
+
+.bpmn-merchant-select option {
+  background: #0e1619;
+  color: #e2f0e8;
+  padding: 0.5rem;
+}
+
+/* Scrollable Content Area */
+.bpmn-content-scrollable {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 1.5rem 1.5rem;
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bpmn-content-scrollable::-webkit-scrollbar {
+  width: 8px;
+}
+
+.bpmn-content-scrollable::-webkit-scrollbar-track {
+  background: #0e1619;
+  border-radius: 4px;
+}
+
+.bpmn-content-scrollable::-webkit-scrollbar-thumb {
+  background: #1a2d25;
+  border-radius: 4px;
+}
+
+.bpmn-content-scrollable::-webkit-scrollbar-thumb:hover {
+  background: #1e3d2e;
+}
+
+/* Merchant Flows Container */
+.merchant-flows-container {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  margin-bottom: 1.5rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* Individual Merchant Flow Card */
+.merchant-flow-card {
+  background: #111a1e;
+  border: 1px solid #1a2d25;
+  border-radius: 14px;
+  padding: 1.25rem;
+  transition: all 0.25s;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+.merchant-flow-card:hover {
+  border-color: #1e3d2e;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+.merchant-flow-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid #1a2d25;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.merchant-flow-title {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.merchant-status-icon {
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.merchant-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #e2f0e8;
+  letter-spacing: 0.05em;
+}
+
+.merchant-step-count {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  color: #6b8c78;
+  background: rgba(0,166,81,0.08);
+  padding: 0.25rem 0.65rem;
+  border-radius: 100px;
+  border: 1px solid rgba(0,166,81,0.15);
+}
+
+/* Canvas wrapper - NO horizontal scroll, wraps content */
+.bpmn-canvas-wrapper {
+  background: #0a0f12;
+  border: 1px solid #1a2d25;
+  border-radius: 10px;
+  overflow: hidden;
+  padding: 1rem;
+  min-height: 250px;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bpmn-canvas {
+  display: block;
+  max-width: 100%;
+}
+
+/* Legend */
+.bpmn-legend {
+  display: flex;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+  padding-top: 1rem;
+  border-top: 1px solid #1a2d25;
+  justify-content: center;
+  flex-wrap: wrap;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.bpmn-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #b4cfc0;
+  font-size: 0.7rem;
+  font-weight: 600;
+  font-family: 'DM Mono', monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bpmn-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.bpmn-legend-dot.success { 
+  background: #4ade80; 
+  box-shadow: 0 0 8px rgba(74,222,128,0.5); 
+}
+
+.bpmn-legend-dot.error { 
+  background: #ef4444; 
+  box-shadow: 0 0 8px rgba(239,68,68,0.5); 
+}
+
+.bpmn-legend-dot.warning { 
+  background: #f59e0b; 
+  box-shadow: 0 0 8px rgba(245,158,11,0.5); 
+}
+
+.bpmn-legend-dot.active { 
+  background: #6366f1; 
+  box-shadow: 0 0 8px rgba(99,102,241,0.5); 
+}
+
+/* Empty State */
+.bpmn-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 400px;
+  color: #b4cfc0;
+  text-align: center;
+}
+
+.bpmn-empty-icon {
+  font-size: 4rem;
+}
